@@ -143,12 +143,24 @@ const HOT="Trà nóng không cho đá, thêm 50ml nước nóng",L40="Size L b�
 const r=(g,n,i,m,tp,nt)=>({g,n,i,m:m||[],tp:tp||[],nt:nt||[]});
 const ingredientRows=value=>{
   const lines=(Array.isArray(value)?value:[value]).flatMap(v=>String(v||"").split(/\r?\n/));
-  return lines.flatMap(line=>line.split(/;\s*(?=\d+[.)]\s*)|\s+(?=\d+[.)]\s*)/))
-    .map(line=>line.replace(/^\s*\d+[.)]\s*/,"").trim())
+  return lines.flatMap(line=>line.split(/;\s*(?=\d+[.,)]\s*)|\s+(?=\d+[.,)]\s*)/))
+    .map(line=>line.replace(/^\s*\d+[.,)]\s*/,"").trim())
     .filter(Boolean)
     .map(line=>{
-      const m=line.match(/^(.+?)\s*:\s*(\d+(?:[.,]\d+)?\s*(?:ml|g|kg|l|oz|nửa\s+lát|lát|miếng|quả|muỗng|thìa|gói))$/i);
-      return m?`${m[1].trim()}|${m[2].trim()}`:line;
+      const m=line.match(/^(.+?)\s*:\s*(.+)$/);
+      if(!m)return line;
+      const amount=value=>{
+        const found=value.match(/\d+(?:[.,]\d+)?\s*(?:ml|g|kg|l|oz|nửa\s+lát|lát|miếng|quả|muỗng|thìa|gói)/i);
+        return found?found[0].trim():"";
+      };
+      const standard=amount(m[2]);
+      if(!standard)return line;
+      const size=m[2].match(/size\s*L\s*:\s*([^/)]+)/i);
+      const hot=m[2].match(/trà nóng\s*:\s*([^)\/]+)/i);
+      const values=[m[1].trim(),standard];
+      if(size||hot)values.push(size?amount(size[1]):"");
+      if(hot)values.push(amount(hot[1]));
+      return values.join("|");
     });
 };
 const milk=(n,t,b,ex,ice=70)=>r("Trà Sữa",n,[t+"|8g","Bột kem sữa|30g|37g",...ex],["Dùng nút "+b,"Khuấy đều trà nóng cùng "+(ex.length>1?"toàn bộ nguyên liệu":"bột kem và đường"),"Đổ toàn bộ hỗn hợp vào cốc đã có đá khoảng "+ice+"% cốc"],["Trân châu dai 30g"],[HOT,L40]);
@@ -256,13 +268,78 @@ function render(){
 
 function parse(rows){
   const h=rows.findIndex(r=>r.some(c=>norm(c).includes("ten do uong")));
-  const H=h<0?[]:rows[h].map(norm);
+  if(h<0)throw new Error("Không tìm thấy cột Tên Đồ Uống.");
+  const H=rows[h].map(norm);
   const col=(k,d)=>{const x=H.findIndex(c=>k.some(w=>c.includes(w)));return x<0?d:x};
   const cg=col(["nhom"],0),cn=col(["ten"],1),ci=col(["thanh phan","nguyen lieu"],2),cm=col(["cach lam","pha che"],3),ct=col(["topping"],4);
-  const L=(r,x)=>String(r[x]||"").split(/\n/).map(s=>s.trim()).filter(Boolean);
+  const L=(r,x)=>String(r[x]||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   let g="",out=[];
-  rows.slice(h+1).forEach(r=>{const gg=String(r[cg]||"").trim(),n=String(r[cn]||"").trim();if(gg)g=gg;if(n)out.push({g:g||"Khác",n,i:ingredientRows(r[ci]),m:L(r,cm),tp:ct==cn?[]:L(r,ct),nt:L(r,col(["luu y"],-1))})});
+  rows.slice(h+1).forEach(r=>{
+    const gg=String(r[cg]||"").trim(),n=String(r[cn]||"").trim();
+    if(gg)g=gg;
+    if(!n)return;
+    const directions=L(r,cm),nt=L(r,col(["luu y"],-1));
+    const m=[];
+    directions.forEach(s=>s.startsWith("*")?nt.push(s.replace(/^\*\s*/,"")):m.push(s.replace(/^[-•]\s*/,"")));
+    const ingredients=norm(g).includes("topping")?["Định lượng|"+String(r[ci]||"").trim()]:ingredientRows(r[ci]);
+    out.push({g:g||"Khác",n,i:ingredients,m,tp:ct==cn?[]:L(r,ct),nt});
+  });
   return out;
+}
+const CSV_URLS={
+  lb:"https://docs.google.com/spreadsheets/d/e/2PACX-1vTYjZdGKkq4FKLLjqiQLnXzqTWTkePGLN9jWojd_zHkEA-WwKZukcfUe4cvweHT6VRbxoNdFI6_3vvI/pub?gid=1353521714&single=true&output=csv",
+  tm:"https://docs.google.com/spreadsheets/d/e/2PACX-1vTYjZdGKkq4FKLLjqiQLnXzqTWTkePGLN9jWojd_zHkEA-WwKZukcfUe4cvweHT6VRbxoNdFI6_3vvI/pub?gid=1488682144&single=true&output=csv"
+};
+function parseCSV(text){
+  const rows=[];
+  let row=[],cell="",inQuotes=false;
+  text=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){
+    const ch=text[i],next=text[i+1];
+    if(inQuotes){
+      if(ch==='"'&&next==='"'){cell+='"';i++}
+      else if(ch==='"')inQuotes=false;
+      else cell+=ch;
+    }else if(ch==='"')inQuotes=true;
+    else if(ch===","){row.push(cell);cell=""}
+    else if(ch==="\r"&&next==="\n"){row.push(cell);rows.push(row);row=[];cell="";i++}
+    else if(ch==="\n"||ch==="\r"){row.push(cell);rows.push(row);row=[];cell=""}
+    else cell+=ch;
+  }
+  if(inQuotes)throw new Error("CSV có dấu ngoặc kép chưa đóng.");
+  if(cell.length||row.length){row.push(cell);rows.push(row)}
+  return rows;
+}
+async function loadSheetData(){
+  const results=await Promise.all(Object.entries(CSV_URLS).map(async([key,url])=>{
+    try{
+      const sep=url.includes("?")?"&":"?";
+      const res=await fetch(`${url}${sep}t=${Date.now()}`);
+      if(!res.ok)throw new Error(`HTTP ${res.status}`);
+      const items=parse(parseCSV(await res.text()));
+      if(!items.length)throw new Error("CSV không có công thức nào.");
+      return{key,items};
+    }catch(error){
+      console.error(`Không thể tải CSV ${BR[key]}:`,error);
+      return{key,error};
+    }
+  }));
+  const failed=[],added=[];
+  results.forEach(result=>{
+    if(result.error){failed.push(BR[result.key]);return}
+    const seen=new Set(DATA[result.key].map(x=>norm(x.g)+"|"+norm(x.n)));
+    const fresh=result.items.filter(x=>{
+      const key=norm(x.g)+"|"+norm(x.n);
+      if(seen.has(key))return false;
+      seen.add(key);
+      return true;
+    });
+    DATA[result.key].push(...fresh);
+    if(fresh.length)added.push(`${BR[result.key]} (${fresh.length})`);
+  });
+  if(added.length)render();
+  if(failed.length)say(`Không tải được dữ liệu ${failed.join(" và ")} từ Google Sheets.`);
+  else if(added.length)say(`Đã tải thêm ${added.join(", ")} món mới từ Google Sheets.`);
 }
 function say(t){const m=$("#msg");m.textContent=t;m.hidden=!t}
 
@@ -394,6 +471,7 @@ $("#as").onclick=async()=>{
 setAdm(adm);
 applyTh();
 render();
+loadSheetData();
 </script>
 </body>
 </html>
