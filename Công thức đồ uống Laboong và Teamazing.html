@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Công thức đồ uống Laboong và Teamazing</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5f3;--card:#fff;--ink:#14231c;--mut:#5d6f66;--line:#dbe3de;--acc:#2e6b4f;--on:#fff;--warn:#7a4e00;--warnbg:#fff1d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#18231d;--ink:#e8f0eb;--mut:#9bb0a5;--line:#2a3b32;--acc:#6fcf9f;--on:#0f1713;--warn:#f0c068;--warnbg:#3a2e12}}
@@ -19,8 +18,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 h1{font-size:1.3rem;margin:0;font-weight:700;letter-spacing:-.01em}
 .imp{font-size:.85rem;font-weight:600;color:var(--acc);border:1px solid var(--line);background:var(--card);padding:8px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .act{display:flex;gap:8px;flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end;align-items:center}
-.act .btns{display:contents}
-.act .imp.sm{padding:8px 12px}
 .th{font-size:1rem;line-height:1;padding:8px 10px;font-family:inherit}
 .stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);padding:6px 0 10px;display:grid;gap:10px}
 .seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
@@ -55,43 +52,13 @@ ol li::before{content:counter(s);position:absolute;left:0;color:var(--acc);font-
 .tp{display:flex;flex-wrap:wrap;gap:6px}
 .tp li{border:1px solid var(--acc);color:var(--acc);border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:500}
 .empty{padding:32px 16px;text-align:center;color:var(--mut);grid-column:1/-1}
-button.imp{font-family:inherit}
-.imp.sm{padding:6px 10px}
 .row2{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .row2 #cnt{margin:0}
-.btns{display:flex;gap:8px}
-.ac{display:flex;justify-content:flex-end}
-dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto}
-dialog::backdrop{background:rgba(0,0,0,.5)}
-.dg{padding:16px;display:grid;gap:12px}
-.dg h2{margin:0;font-size:1.1rem}
-.dg label{display:grid;gap:4px;font-size:.85rem;font-weight:600;color:var(--mut)}
-.dg small{font-weight:400}
-.dg input,.dg textarea{width:100%;font:inherit;font-size:1rem;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.dg textarea{resize:vertical}
-.ingredient-editor{display:grid;gap:8px}
-.field-label{display:grid;gap:4px;font-size:.85rem;font-weight:600;color:var(--mut)}
-.field-label small{font-weight:400}
-.ir-head,.ir-row{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr)) 38px;gap:6px;align-items:center}
-.ir-head{font-size:.72rem;color:var(--mut);font-weight:600}
-.ir-row input{min-width:0;padding:8px;font-size:.85rem}
-.ir-row .ir-del{padding:6px 10px}
-.ingredient-editor>.imp{justify-self:start}
-.go{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.imp.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
-#err{margin:0;color:var(--warn);font-size:.85rem}
-.er{margin:0;color:var(--warn);font-size:.85rem}
-.hint{margin:0;color:var(--mut);font-size:.85rem}
-.dg [hidden]{display:none}
-body:not(.adm) .mg{display:none}
-.al li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
-.btns{flex-wrap:wrap;justify-content:flex-end}
-@media(max-width:520px){.ir-head{display:none}.ir-row{grid-template-columns:repeat(3,minmax(0,1fr)) 38px;padding:8px;border:1px solid var(--line);border-radius:10px}.ir-row .ing-name{grid-column:1/4}.ir-row .ir-del{grid-column:4;grid-row:1}.ir-row .ing-standard{grid-column:1}.ir-row .ing-large{grid-column:2}.ir-row .ing-hot{grid-column:3}}
 </style>
 </head>
 <body>
 <div class="w">
-  <div class="top"><h1>Công thức đồ uống</h1><div class="act"><div class="btns mg"><button id="add" class="imp sm" type="button">+ Thêm món</button><label class="imp sm" for="f">Nạp Excel</label><input id="f" type="file" accept=".xlsx,.xls" hidden><button id="exp" class="imp sm" type="button">Xuất Excel</button><button id="bacc" class="imp sm" type="button">Tài khoản</button></div><button id="th" class="imp th" type="button"></button><button id="lg" class="imp" type="button">Đăng nhập</button></div></div>
+  <div class="top"><h1>Công thức đồ uống</h1><div class="act"><button id="th" class="imp th" type="button"></button></div></div>
   <div class="stick">
     <div class="seg" id="brand" role="tablist" aria-label="Thương hiệu"></div>
     <input id="q" type="search" placeholder="Tìm tên món, nguyên liệu, topping…" autocomplete="off" aria-label="Tìm công thức">
@@ -103,39 +70,6 @@ body:not(.adm) .mg{display:none}
   <p id="msg" aria-live="polite" hidden></p>
   <div class="row2"><p id="cnt" aria-live="polite"></p></div>
   <div id="list"></div>
-<dialog id="ldg"><div class="dg">
-<h2 id="lt">Đăng nhập quản lý</h2>
-<p class="hint" id="lh"></p>
-<label><span>Tên đăng nhập</span><input id="lu" autocomplete="username" autocapitalize="none"></label>
-<label><span>Mật khẩu</span><input id="lp" type="password" autocomplete="current-password"></label>
-<label id="lw" hidden><span>Nhập lại mật khẩu</span><input id="lq" type="password" autocomplete="new-password"></label>
-<p id="le" class="er" aria-live="polite"></p>
-<div class="go"><button id="lc" class="imp" type="button">Hủy</button><button id="ls" class="imp pri" type="button">Đăng nhập</button></div>
-</div></dialog>
-<dialog id="adg"><div class="dg">
-<h2>Tài khoản quản lý</h2>
-<p class="hint">Chỉ có 1 tài khoản quản lý.</p>
-<label><span>Tên đăng nhập <small>(3–20 ký tự: chữ thường, số, . _ -)</small></span><input id="au" autocapitalize="none" autocomplete="off"></label>
-<label><span>Mật khẩu mới <small>(từ 6 ký tự)</small></span><input id="ap" type="password" autocomplete="new-password"></label>
-<p id="ae" class="er" aria-live="polite"></p>
-<div class="go"><button id="ax" class="imp" type="button">Đóng</button><button id="as" class="imp pri" type="button">Lưu thay đổi</button></div>
-</div></dialog>
-<dialog id="dlg"><div class="dg">
-<h2 id="dt"></h2>
-<label><span>Nhóm</span><input id="eg" list="gl" autocomplete="off"></label><datalist id="gl"></datalist>
-<label><span>Tên món</span><input id="en" autocomplete="off"></label>
-<div class="ingredient-editor">
-<span class="field-label">Thành phần <small>(mỗi nguyên liệu một dòng; điền định lượng theo từng size nếu cần)</small></span>
-<div class="ir-head" aria-hidden="true"><span>Nguyên liệu</span><span>Cốc chuẩn</span><span>Size L</span><span>Trà nóng</span><span></span></div>
-<div id="ir"></div>
-<button id="ai" class="imp sm" type="button">+ Thêm nguyên liệu</button>
-</div>
-<label><span>Cách làm <small>(mỗi dòng một bước)</small></span><textarea id="em" rows="4"></textarea></label>
-<label><span>Topping <small>(mỗi dòng một topping)</small></span><textarea id="et" rows="2"></textarea></label>
-<label><span>Lưu ý <small>(mỗi dòng một ghi chú)</small></span><textarea id="ex" rows="2"></textarea></label>
-<p id="err" aria-live="polite"></p>
-<div class="go"><button id="del" class="imp" type="button">Xóa món</button><button id="cx" class="imp" type="button">Hủy</button><button id="sv" class="imp pri" type="button">Lưu</button></div>
-</div></dialog>
 </div>
 <script>
 const T4="Trà TỨ QUÝ đã xay",TN="Trà NHÀI đã xay",TD="Trà DÀNH DÀNH đã xay";
@@ -167,6 +101,8 @@ const milk=(n,t,b,ex,ice=70)=>r("Trà Sữa",n,[t+"|8g","Bột kem sữa|30g|37g
 const cr=(n,base,k)=>r("Trà Sữa",n,[base+" (làm theo công thức gốc)",k+"|50g"],["Cho "+base+" kèm trân châu vào cốc trước, để dư trên cốc khoảng 2 cm","Phết đều lớp "+k.toLowerCase()+" lên trên cốc"],["Trân châu dai 30g"]);
 const shk=(n,i,garn,pre)=>r("Ô Long Vị Hoa Quả",n,i,["Dùng nút Tea 7",...(pre?[pre]:[]),"Đổ đường (+ siro/mứt) vào đánh lên bằng máy",...(garn?["Cho "+garn+" vào trang trí"]:[])],garn?["Thạch thủy tinh 70g"]:[],[L40,HOT]);
 const tpg=(n,w)=>r("Topping",n,["Định lượng|"+w]);
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+const categoryName=g=>norm(g)==="bong benh"?"Săn Mây":g;
 const D=[
 milk("Ô Long Sữa",T4,"Tea 1",[S30]),
 milk("Ô Long Nhài Sữa",TN,"Tea 1",[S30]),
@@ -240,12 +176,11 @@ tpg("hạt nổ phô mai","40 g"),tpg("hạt nổ khoai môn","40 g")
 ];
 const DATA={lb:D,tm:TM};
 let imp={};try{imp=JSON.parse(localStorage.getItem("rc1")||"{}")}catch(e){}
-const normalizeRecipes=items=>items.map(x=>({...x,i:ingredientRows(x.i)}));
+const normalizeRecipes=items=>items.map(x=>({...x,g:categoryName(x.g),i:ingredientRows(x.i)}));
 if(imp.lb&&imp.lb.length)DATA.lb=normalizeRecipes(imp.lb);if(imp.tm&&imp.tm.length)DATA.tm=normalizeRecipes(imp.tm);
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
 const BR={lb:"Laboong",tm:"Teamazing"};
 let st={b:"lb",q:"",s:0,g:""},open=new Set();
 
@@ -262,8 +197,8 @@ function render(){
   if(q)list.sort((a,b)=>(norm(b.n).includes(q)?1:0)-(norm(a.n).includes(q)?1:0));
   $("#cnt").textContent=all.length?list.length+" công thức":"";
   $("#list").innerHTML=list.length?list.map(x=>{const k=st.b+"|"+x.g+"|"+x.n;
-    return `<details data-k="${esc(k)}"${open.has(k)?" open":""}><summary><span><span class="nm">${esc(x.n)}</span><br><span class="sub">${esc(x.g)}</span></span></summary><div class="bd">${sec("Thành phần",x.i.length?`<ul class="ing">${x.i.map(il).join("")}</ul>`:"")}${sec("Cách làm",x.m.length?`<ol>${x.m.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:"")}${x.nt.length?`<div class="nt">${x.nt.map(esc).join("<br>")}</div>`:""}${sec("Topping",x.tp.length?`<ul class="tp">${x.tp.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:"")}<div class="ac mg"><button class="imp sm" type="button" data-e="${all.indexOf(x)}">Sửa món</button></div></div></details>`}).join("")
-    :`<p class="empty">${all.length?"Không có công thức nào khớp. Thử gõ ngắn hơn hoặc bỏ bộ lọc nhóm.":"Chưa có công thức "+BR[st.b]+(adm?". Bấm “Nạp Excel” để nạp file .xlsx có sheet “Công Thức Đồ Uống "+BR[st.b]+"”, hoặc bấm “+ Thêm món” để tự nhập.":". Quản lý hãy đăng nhập để thêm công thức.")}</p>`;
+    return `<details data-k="${esc(k)}"${open.has(k)?" open":""}><summary><span><span class="nm">${esc(x.n)}</span><br><span class="sub">${esc(x.g)}</span></span></summary><div class="bd">${sec("Thành phần",x.i.length?`<ul class="ing">${x.i.map(il).join("")}</ul>`:"")}${sec("Cách làm",x.m.length?`<ol>${x.m.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:"")}${x.nt.length?`<div class="nt">${x.nt.map(esc).join("<br>")}</div>`:""}${sec("Topping",x.tp.length?`<ul class="tp">${x.tp.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:"")}</div></details>`}).join("")
+    :`<p class="empty">${all.length?"Không có công thức nào khớp. Thử gõ ngắn hơn hoặc bỏ bộ lọc nhóm.":"Chưa có công thức "+BR[st.b]+"."}</p>`;
 }
 
 function parse(rows){
@@ -276,7 +211,7 @@ function parse(rows){
   let g="",out=[];
   rows.slice(h+1).forEach(r=>{
     const gg=String(r[cg]||"").trim(),n=String(r[cn]||"").trim();
-    if(gg)g=gg;
+    if(gg)g=categoryName(gg);
     if(!n)return;
     const directions=L(r,cm),nt=L(r,col(["luu y"],-1));
     const m=[];
@@ -343,132 +278,16 @@ async function loadSheetData(){
 }
 function say(t){const m=$("#msg");m.textContent=t;m.hidden=!t}
 
-$("#f").addEventListener("change",async e=>{
-  const f=e.target.files[0];if(!f||!adm)return;
-  try{
-    const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}),got={};
-    wb.SheetNames.forEach(n=>{const k=norm(n).includes("laboong")?"lb":norm(n).includes("teamazing")?"tm":null;if(!k)return;
-      const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,blankrows:false,defval:""});const d=parse(rows);if(d.length)got[k]=d});
-    const ks=Object.keys(got);
-    if(!ks.length){say("Không tìm thấy sheet Laboong hoặc Teamazing trong file này.");return}
-    ks.forEach(k=>{DATA[k]=got[k]});save();
-    
-    st.g="";say("Đã nạp: "+ks.map(k=>BR[k]+" ("+got[k].length+" món)").join(", ")+".");render();
-  }catch(x){say("Không đọc được file. Hãy chọn file .xlsx tải từ Google Sheets.")}
-  e.target.value="";
-});
 $("#q").addEventListener("input",e=>{st.q=e.target.value;render()});
 $("#brand").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.b=b.dataset.b;st.g="";render()}});
 $("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.g=b.dataset.g;render()}});
 $("#size").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.s=+b.dataset.s;render()}});
 $("#list").addEventListener("toggle",e=>{const d=e.target,k=d.dataset.k;if(k)d.open?open.add(k):open.delete(k)},true);
-function save(){try{imp.lb=DATA.lb;imp.tm=DATA.tm;localStorage.setItem("rc1",JSON.stringify(imp,(k,v)=>k=="h"?undefined:v))}catch(e){}}
-let ed=null;
-function ingredientEditorRow(item){
-  const p=String(item||"").split("|"),name=p[0]||"",amounts=[p[1]||"",p[2]||"",p[3]||""];
-  return `<div class="ir-row"><input class="ing-name" type="text" placeholder="Tên nguyên liệu" aria-label="Tên nguyên liệu" value="${esc(name)}"><input class="ing-amount ing-standard" type="text" placeholder="Chuẩn" title="Định lượng cốc chuẩn" aria-label="Định lượng cốc chuẩn" value="${esc(amounts[0])}"><input class="ing-amount ing-large" type="text" placeholder="Size L" title="Định lượng Size L" aria-label="Định lượng Size L" value="${esc(amounts[1])}"><input class="ing-amount ing-hot" type="text" placeholder="Nóng" title="Định lượng trà nóng" aria-label="Định lượng trà nóng" value="${esc(amounts[2])}"><button class="imp sm ir-del" type="button" aria-label="Xóa nguyên liệu">×</button></div>`;
-}
-function renderIngredients(items){$("#ir").innerHTML=(items.length?items:[""]).map(ingredientEditorRow).join("")}
-function collectIngredients(){
-  return [...$("#ir").querySelectorAll(".ir-row")].map(row=>{
-    const name=row.querySelector(".ing-name").value.trim();
-    if(!name)return "";
-    const amounts=[...row.querySelectorAll(".ing-amount")].map(input=>input.value.trim());
-    let last=amounts.length-1;while(last>=0&&!amounts[last])last--;
-    return [name,...amounts.slice(0,last+1)].join("|");
-  }).filter(Boolean);
-}
-function openDlg(i){if(!adm)return;
-  ed=i;const x=i==null?{g:st.g,n:"",i:[],m:[],tp:[],nt:[]}:DATA[st.b][i];
-  $("#dt").textContent=i==null?"Thêm món vào "+BR[st.b]:"Sửa món trong "+BR[st.b];
-  $("#eg").value=x.g;$("#en").value=x.n;renderIngredients(x.i);$("#em").value=x.m.join("\n");$("#et").value=x.tp.join("\n");$("#ex").value=x.nt.join("\n");
-  $("#gl").innerHTML=[...new Set(DATA[st.b].map(y=>y.g))].map(g=>`<option value="${esc(g)}">`).join("");
-  $("#del").hidden=i==null;$("#del").textContent="Xóa món";$("#err").textContent="";
-  $("#dlg").showModal();
-}
-$("#add").onclick=()=>openDlg(null);
-$("#ai").onclick=()=>{$("#ir").insertAdjacentHTML("beforeend",ingredientEditorRow(""))};
-$("#ir").addEventListener("click",e=>{const b=e.target.closest(".ir-del");if(b)b.closest(".ir-row").remove()});
-$("#cx").onclick=()=>$("#dlg").close();
-$("#list").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(b)openDlg(+b.dataset.e)});
-$("#sv").onclick=()=>{
-  const n=$("#en").value.trim();if(!n){$("#err").textContent="Hãy nhập tên món.";return}
-  const L=id=>$(id).value.split("\n").map(s=>s.trim()).filter(Boolean);
-  const x={g:$("#eg").value.trim()||"Khác",n,i:collectIngredients(),m:L("#em"),tp:L("#et"),nt:L("#ex")},a=DATA[st.b];
-  if(ed==null)a.push(x);else a[ed]=x;
-  open.add(st.b+"|"+x.g+"|"+x.n);st.q="";st.g="";$("#q").value="";
-  save();$("#dlg").close();render();say("Đã lưu “"+n+"”.");
-};
-$("#del").onclick=e=>{const b=e.currentTarget;if(b.textContent!="Xóa món"){DATA[st.b].splice(ed,1);save();$("#dlg").close();render();say("Đã xóa món.")}else b.textContent="Bấm lần nữa để xóa"};
-$("#exp").onclick=async()=>{if(!adm)return;
-  try{
-    const dl=await claude.use("downloads");
-    if(!dl){say("Chưa lưu được file từ trang này. Hãy mở trang trong claude.ai rồi thử lại.");return}
-    const wb=XLSX.utils.book_new();
-    Object.keys(BR).forEach(k=>{
-      const ws=XLSX.utils.aoa_to_sheet([["Nhóm Đồ Uống","Tên Đồ Uống","Thành Phần & Định Lượng","Cách Làm & Loại Cốc","Topping","Lưu ý"],...DATA[k].map(x=>[x.g,x.n,x.i.join("\n"),x.m.join("\n"),x.tp.join("\n"),x.nt.join("\n")])]);
-      ws["!cols"]=[{wch:18},{wch:28},{wch:45},{wch:55},{wch:25},{wch:35}];
-      XLSX.utils.book_append_sheet(wb,ws,"Công Thức Đồ Uống "+BR[k]);
-    });
-    const out=XLSX.write(wb,{bookType:"xlsx",type:"array"});
-    await dl.save({filename:"Cong_Thuc_Do_Uong.xlsx",data:new Blob([out])});
-    say("Đã xuất file Excel.");
-  }catch(x){say(x&&x.code=="declined"?"":"Không lưu được file. Hãy mở trang trong claude.ai rồi thử lại.")}
-};
 const dm=matchMedia("(prefers-color-scheme: dark)");
 let th=null;try{th=localStorage.getItem("rc-theme")}catch(e){}
 function applyTh(){const t=th||(dm.matches?"dark":"light"),b=$("#th"),s=t=="dark"?"Chuyển sang giao diện sáng":"Chuyển sang giao diện tối";document.documentElement.dataset.theme=t;b.textContent=t=="dark"?"☀️":"🌙";b.title=s;b.setAttribute("aria-label",s)}
 $("#th").addEventListener("click",()=>{th=document.documentElement.dataset.theme=="dark"?"light":"dark";try{localStorage.setItem("rc-theme",th)}catch(e){}applyTh()});
 dm.addEventListener("change",applyTh);
-let AC=[];try{const stored=JSON.parse(localStorage.getItem("rc-acc")||"[]");AC=Array.isArray(stored)?stored.slice(0,1):[]}catch(e){}
-let adm=null;try{const u=sessionStorage.getItem("rc-u");if(u&&AC.some(a=>a.u==u))adm=u}catch(e){}
-let fails=0,lock=0;
-const saveAcc=()=>{try{localStorage.setItem("rc-acc",JSON.stringify(AC))}catch(e){}};
-saveAcc();
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
-const okU=u=>/^[a-z0-9._-]{3,20}$/.test(u);
-const hasC=()=>!!(window.crypto&&crypto.subtle);
-async function pw(p,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:150000},k,256))}
-async function mk(u,p){const s=crypto.getRandomValues(new Uint8Array(16));return{u,s:hex(s),h:await pw(p,s)}}
-function setAdm(u){adm=u;document.body.classList.toggle("adm",!!u);$("#lg").textContent=u?"Đăng xuất":"Đăng nhập";try{u?sessionStorage.setItem("rc-u",u):sessionStorage.removeItem("rc-u")}catch(e){}say(u?"Đang đăng nhập với tài khoản “"+u+"”. Bạn có thể sửa công thức và định lượng.":"");render()}
-function openL(){
-  const s=!AC.length;
-  $("#lt").textContent=s?"Tạo tài khoản quản lý đầu tiên":"Đăng nhập quản lý";
-  $("#lh").textContent=s?"Chưa có tài khoản quản lý trên trình duyệt này. Tài khoản này là tài khoản duy nhất có quyền sửa công thức.":"";
-  $("#lw").hidden=!s;$("#ls").textContent=s?"Tạo tài khoản":"Đăng nhập";
-  $("#lu").value=$("#lp").value=$("#lq").value="";$("#le").textContent="";$("#ldg").showModal();
-}
-$("#lg").onclick=()=>adm?setAdm(null):openL();
-$("#lc").onclick=()=>$("#ldg").close();
-["#lu","#lp","#lq"].forEach(s=>$(s).addEventListener("keydown",e=>{if(e.key=="Enter")$("#ls").click()}));
-$("#ls").onclick=async()=>{
-  const u=$("#lu").value.trim().toLowerCase(),p=$("#lp").value,e=$("#le");
-  if(!hasC()){e.textContent="Trình duyệt không hỗ trợ mã hóa mật khẩu. Hãy mở trang bằng https.";return}
-  if(Date.now()<lock){e.textContent="Sai quá nhiều lần. Thử lại sau "+Math.ceil((lock-Date.now())/1000)+" giây.";return}
-  if(!AC.length){
-    if(!okU(u)){e.textContent="Tên đăng nhập gồm 3–20 ký tự: chữ thường, số, dấu . _ -";return}
-    if(p.length<6){e.textContent="Mật khẩu cần ít nhất 6 ký tự.";return}
-    if(p!=$("#lq").value){e.textContent="Hai mật khẩu chưa khớp.";return}
-    AC=[await mk(u,p)];saveAcc();$("#ldg").close();setAdm(u);return;
-  }
-  const a=AC.find(x=>x.u==u);
-  if(a&&await pw(p,unhex(a.s))==a.h){fails=0;$("#ldg").close();setAdm(u);return}
-  fails++;if(fails>=3)lock=Date.now()+10000*(fails-2);
-  e.textContent="Sai tên đăng nhập hoặc mật khẩu.";
-};
-$("#bacc").onclick=()=>{if(!adm)return;$("#au").value=adm;$("#ap").value="";$("#ae").textContent="";$("#adg").showModal()};
-$("#ax").onclick=()=>$("#adg").close();
-$("#as").onclick=async()=>{
-  if(!adm)return;
-  const u=$("#au").value.trim().toLowerCase(),p=$("#ap").value,e=$("#ae");
-  if(!hasC()){e.textContent="Trình duyệt không hỗ trợ mã hóa mật khẩu. Hãy mở trang bằng https.";return}
-  if(!okU(u)){e.textContent="Tên đăng nhập gồm 3–20 ký tự: chữ thường, số, dấu . _ -";return}
-  if(p.length<6){e.textContent="Mật khẩu cần ít nhất 6 ký tự.";return}
-  AC=[await mk(u,p)];
-  saveAcc();setAdm(u);$("#adg").close();
-};
-setAdm(adm);
 applyTh();
 render();
 loadSheetData();
