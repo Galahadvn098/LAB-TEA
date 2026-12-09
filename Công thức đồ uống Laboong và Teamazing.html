@@ -114,12 +114,11 @@ body:not(.adm) .mg{display:none}
 </div></dialog>
 <dialog id="adg"><div class="dg">
 <h2>Tài khoản quản lý</h2>
-<p class="hint">Tối đa 3 tài khoản. Nhập tên đã có để đổi mật khẩu tài khoản đó.</p>
-<ul id="al" class="al"></ul>
+<p class="hint">Chỉ có 1 tài khoản quản lý.</p>
 <label><span>Tên đăng nhập <small>(3–20 ký tự: chữ thường, số, . _ -)</small></span><input id="au" autocapitalize="none" autocomplete="off"></label>
-<label><span>Mật khẩu <small>(từ 6 ký tự)</small></span><input id="ap" type="password" autocomplete="new-password"></label>
+<label><span>Mật khẩu mới <small>(từ 6 ký tự)</small></span><input id="ap" type="password" autocomplete="new-password"></label>
 <p id="ae" class="er" aria-live="polite"></p>
-<div class="go"><button id="ax" class="imp" type="button">Đóng</button><button id="as" class="imp pri" type="button">Lưu tài khoản</button></div>
+<div class="go"><button id="ax" class="imp" type="button">Đóng</button><button id="as" class="imp pri" type="button">Lưu thay đổi</button></div>
 </div></dialog>
 <dialog id="dlg"><div class="dg">
 <h2 id="dt"></h2>
@@ -344,10 +343,11 @@ let th=null;try{th=localStorage.getItem("rc-theme")}catch(e){}
 function applyTh(){const t=th||(dm.matches?"dark":"light"),b=$("#th"),s=t=="dark"?"Chuyển sang giao diện sáng":"Chuyển sang giao diện tối";document.documentElement.dataset.theme=t;b.textContent=t=="dark"?"☀️":"🌙";b.title=s;b.setAttribute("aria-label",s)}
 $("#th").addEventListener("click",()=>{th=document.documentElement.dataset.theme=="dark"?"light":"dark";try{localStorage.setItem("rc-theme",th)}catch(e){}applyTh()});
 dm.addEventListener("change",applyTh);
-let AC=[];try{AC=JSON.parse(localStorage.getItem("rc-acc")||"[]")}catch(e){}
+let AC=[];try{const stored=JSON.parse(localStorage.getItem("rc-acc")||"[]");AC=Array.isArray(stored)?stored.slice(0,1):[]}catch(e){}
 let adm=null;try{const u=sessionStorage.getItem("rc-u");if(u&&AC.some(a=>a.u==u))adm=u}catch(e){}
 let fails=0,lock=0;
 const saveAcc=()=>{try{localStorage.setItem("rc-acc",JSON.stringify(AC))}catch(e){}};
+saveAcc();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
 const okU=u=>/^[a-z0-9._-]{3,20}$/.test(u);
@@ -358,7 +358,7 @@ function setAdm(u){adm=u;document.body.classList.toggle("adm",!!u);$("#lg").text
 function openL(){
   const s=!AC.length;
   $("#lt").textContent=s?"Tạo tài khoản quản lý đầu tiên":"Đăng nhập quản lý";
-  $("#lh").textContent=s?"Chưa có tài khoản nào trên trình duyệt này. Tài khoản đầu tiên có quyền sửa công thức và tạo thêm tối đa 2 tài khoản khác.":"";
+  $("#lh").textContent=s?"Chưa có tài khoản quản lý trên trình duyệt này. Tài khoản này là tài khoản duy nhất có quyền sửa công thức.":"";
   $("#lw").hidden=!s;$("#ls").textContent=s?"Tạo tài khoản":"Đăng nhập";
   $("#lu").value=$("#lp").value=$("#lq").value="";$("#le").textContent="";$("#ldg").showModal();
 }
@@ -380,20 +380,16 @@ $("#ls").onclick=async()=>{
   fails++;if(fails>=3)lock=Date.now()+10000*(fails-2);
   e.textContent="Sai tên đăng nhập hoặc mật khẩu.";
 };
-function renderAcc(){$("#al").innerHTML=AC.map(a=>`<li><span>${esc(a.u)}${a.u==adm?" (bạn)":""}</span>${a.u==adm?"":`<button class="imp sm" type="button" data-d="${esc(a.u)}">Xóa</button>`}</li>`).join("")}
-$("#bacc").onclick=()=>{if(!adm)return;renderAcc();$("#au").value=$("#ap").value="";$("#ae").textContent="";$("#adg").showModal()};
+$("#bacc").onclick=()=>{if(!adm)return;$("#au").value=adm;$("#ap").value="";$("#ae").textContent="";$("#adg").showModal()};
 $("#ax").onclick=()=>$("#adg").close();
-$("#al").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b||!adm)return;if(b.textContent!="Xóa"){AC=AC.filter(a=>a.u!=b.dataset.d);saveAcc();renderAcc()}else b.textContent="Bấm lần nữa"});
 $("#as").onclick=async()=>{
   if(!adm)return;
   const u=$("#au").value.trim().toLowerCase(),p=$("#ap").value,e=$("#ae");
   if(!hasC()){e.textContent="Trình duyệt không hỗ trợ mã hóa mật khẩu. Hãy mở trang bằng https.";return}
   if(!okU(u)){e.textContent="Tên đăng nhập gồm 3–20 ký tự: chữ thường, số, dấu . _ -";return}
   if(p.length<6){e.textContent="Mật khẩu cần ít nhất 6 ký tự.";return}
-  const i=AC.findIndex(a=>a.u==u);
-  if(i<0&&AC.length>=3){e.textContent="Đã đủ 3 tài khoản. Hãy xóa bớt một tài khoản trước.";return}
-  const n=await mk(u,p);if(i<0)AC.push(n);else AC[i]=n;
-  saveAcc();$("#au").value=$("#ap").value="";e.textContent=i<0?"Đã thêm tài khoản.":"Đã đổi mật khẩu.";renderAcc();
+  AC=[await mk(u,p)];
+  saveAcc();setAdm(u);$("#adg").close();
 };
 setAdm(adm);
 applyTh();
